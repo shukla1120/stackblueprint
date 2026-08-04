@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas — Weather Prediction</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Drifting isobar contour lines, the page's signature motif -->
+    <svg class="isobar-field" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+        <g class="isobar-group">
+            <path class="isobar" d="M-100,120 C 200,60 400,180 700,110 S 1200,40 1700,140" />
+            <path class="isobar" d="M-100,220 C 250,150 450,290 750,210 S 1250,140 1700,240" />
+            <path class="isobar" d="M-100,340 C 300,260 500,400 800,320 S 1300,250 1700,360" />
+            <path class="isobar" d="M-100,470 C 220,410 480,540 780,450 S 1280,380 1700,480" />
+        </g>
+    </svg>
+
+    <div class="wrap">
+
+        <header class="topbar">
+            <div class="wordmark">
+                <span class="wordmark-dial" id="dial"></span>
+                ATLAS
+            </div>
+
+            <div class="search-block">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search a city or place…" autocomplete="off">
+                <div id="suggestions" class="suggestions hidden"></div>
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-btn" id="geoBtn" title="Use current location" aria-label="Use current location">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="5.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+                </button>
+                <div class="unit-toggle" id="unitToggle">
+                    <button class="unit-btn active" data-unit="c">°C</button>
+                    <button class="unit-btn" data-unit="f">°F</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="pincode-row">
+            <span class="pincode-label">Or search by pincode</span>
+            <select id="pincodeCountry" class="pincode-select">
+                <option value="in">India</option>
+                <option value="us">United States</option>
+                <option value="gb">United Kingdom</option>
+                <option value="ca">Canada</option>
+                <option value="au">Australia</option>
+                <option value="de">Germany</option>
+                <option value="fr">France</option>
+            </select>
+            <input type="text" id="pincodeInput" class="pincode-input" placeholder="e.g. 110001" inputmode="numeric" autocomplete="off">
+            <button id="pincodeBtn" class="pincode-btn">Go</button>
+            <span id="pincodeError" class="pincode-error"></span>
+        </div>
+
+        <main id="app">
+            <section class="hero" id="hero">
+                <div class="hero-left">
+                    <p class="location-label" id="locationName">Locating…</p>
+                    <p class="coords" id="coords">— , —</p>
+                    <div class="temp-row">
+                        <span class="temp-num" id="tempNum">--</span>
+                        <span class="temp-unit" id="tempUnit">°C</span>
+                    </div>
+                    <p class="condition" id="condition">Reading the sky…</p>
+                    <p class="feels-like" id="feelsLike"></p>
+                </div>
+
+                <div class="hero-right">
+                    <div class="icon-stage" id="iconStage"></div>
+
+                    <div class="compass" id="compass" title="Wind direction">
+                        <svg viewBox="0 0 100 100" width="88" height="88">
+                            <circle cx="50" cy="50" r="46" class="compass-ring" />
+                            <text x="50" y="12" class="compass-tick">N</text>
+                            <text x="92" y="53" class="compass-tick">E</text>
+                            <text x="50" y="94" class="compass-tick">S</text>
+                            <text x="8" y="53" class="compass-tick">W</text>
+                            <g id="needle" class="needle">
+                                <polygon points="50,14 45,52 50,60 55,52" />
+                            </g>
+                        </svg>
+                        <p class="compass-reading"><span id="windSpeed">--</span> km/h</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="hourly-section">
+                <h2 class="section-label">Next 24 Hours</h2>
+                <div class="hourly-strip" id="hourlyStrip"></div>
+            </section>
+
+            <section class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <p class="stat-label">Humidity</p>
+                    <p class="stat-value" id="statHumidity">--%</p>
+                    <div class="gauge"><div class="gauge-fill" id="gaugeHumidity"></div></div>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Pressure</p>
+                    <p class="stat-value" id="statPressure">-- hPa</p>
+                    <div class="gauge"><div class="gauge-fill" id="gaugePressure"></div></div>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">UV Index</p>
+                    <p class="stat-value" id="statUv">--</p>
+                    <div class="gauge"><div class="gauge-fill" id="gaugeUv"></div></div>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Precipitation</p>
+                    <p class="stat-value" id="statPrecip">--%</p>
+                    <div class="gauge"><div class="gauge-fill" id="gaugePrecip"></div></div>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Sunrise</p>
+                    <p class="stat-value mono" id="statSunrise">--:--</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Sunset</p>
+                    <p class="stat-value mono" id="statSunset">--:--</p>
+                </div>
+            </section>
+
+            <section class="daily-section">
+                <h2 class="section-label">7-Day Outlook</h2>
+                <div class="daily-list" id="dailyList"></div>
+            </section>
+        </main>
+
+        <footer class="page-footer">
+            <p>Forecast data from Open-Meteo · No API key required</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
